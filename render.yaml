@@ -1,19 +1,19 @@
 services:
   - type: web
     name: nodeforge-ai
-    runtime: node
-    plan: free
-    region: frankfurt
+    runtime: static
     autoDeployTrigger: commit
     buildCommand: >-
       node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('nodeforge-source.tar',z.brotliDecompressSync(fs.readFileSync('nodeforge-source.tar.br')))" &&
-      tar -tf nodeforge-source.tar | head -20 &&
       tar -xf nodeforge-source.tar --strip-components=1 &&
       test -f package.json &&
       test -f src/app/page.tsx &&
+      rm -rf src/app/api src/db &&
+      printf '%s\n' "import type { NextConfig } from 'next';" "const nextConfig: NextConfig = { output: 'export', images: { unoptimized: true } };" "export default nextConfig;" > next.config.ts &&
       npm install --no-audit --no-fund &&
-      npm run build
-    startCommand: npm start
+      npm run build &&
+      test -f out/index.html
+    staticPublishPath: ./out
     envVars:
       - key: NODE_ENV
         value: production
