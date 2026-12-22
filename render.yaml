@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: nodeforge-ai
+    runtime: node
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: commit
+    buildCommand: >-
+      node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('nodeforge-source.tar',z.brotliDecompressSync(fs.readFileSync('nodeforge-source.tar.br')))" &&
+      tar -tf nodeforge-source.tar | head -20 &&
+      tar -xf nodeforge-source.tar --strip-components=1 &&
+      test -f package.json &&
+      test -f src/app/page.tsx &&
+      npm install --no-audit --no-fund &&
+      npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
